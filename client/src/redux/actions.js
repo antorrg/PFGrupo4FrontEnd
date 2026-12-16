@@ -37,7 +37,7 @@ export const updateFilterObj = (filter) => {
 export const getGames = (filtersObj) => {
   return async (dispatch) => {
     try {
-      let filterString = `?page=${filtersObj.page}&size=20`;
+      let filterString = `?page=${filtersObj.page}&size=18`;
       for (const key in filtersObj) {
         if (
           key !== "page" &&

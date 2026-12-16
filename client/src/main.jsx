@@ -1,7 +1,7 @@
 import ReactDOM from "react-dom/client";
 import store from "./redux/store";
 import { BrowserRouter } from "react-router-dom";
-import { Provider } from "react-redux";
+import { Provider as ReduxProvider } from "react-redux";
 import axios from "axios";
 import App from "./App.jsx";
 import "./index.css";
@@ -19,10 +19,10 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     clientId={clientId}
     authorizationParams={{ redirect_uri: window.location.origin }}
   >
-    <Provider store={store}>
+    <ReduxProvider store={store}>
       <BrowserRouter>
         <App />
       </BrowserRouter>
-    </Provider>
+    </ReduxProvider>
   </Auth0Provider>
 );
