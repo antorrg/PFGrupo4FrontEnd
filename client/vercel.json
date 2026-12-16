@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://REPLACE_WITH_RAILWAY_BACKEND_URL/:path*"
+      "destination": "https://rickandmorty2025-production.up.railway.app/:path*"
     },
     {
       "source": "/(.*)",
