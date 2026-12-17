@@ -103,7 +103,6 @@ describe("AuthContext", () => {
     });
     expect(mockAuthService.exchangeAuth0Session).toHaveBeenCalledWith({
       idToken: "signed-auth0-id-token",
-      user: mockAuth0.user,
     });
   });
 

@@ -1,5 +1,5 @@
-import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useContext, useEffect } from "react";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import {
   HeartIcon,
   HomeIcon,
@@ -27,7 +27,6 @@ import {
   NavbarMenuToggle,
   NavbarMenuItem,
   DropdownSection,
-  Link,
 } from "@nextui-org/react";
 import DarkModeButton from "../DarkModeButton";
 import Modal from "../Modal";
@@ -60,42 +59,67 @@ const navItems = [
 export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, isAuthenticated, isAdmin } = useAuth();
   const { cart } = useContext(CartContext);
+
+  const totalCartItems = cart.reduce((sum, entry) => sum + entry.quantity, 0);
+
+  // Cierra el menú móvil automáticamente al cambiar de ruta (incluso botón Atrás)
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [location.pathname]);
+
+  const handleMobileNavigate = (to) => {
+    setIsMenuOpen(false);
+    navigate(to);
+  };
 
   return (
     <Navbar
       position="static"
       height="5rem"
       maxWidth="2xl"
+      isMenuOpen={isMenuOpen}
+      onMenuOpenChange={setIsMenuOpen}
       classNames={{
         base: "px-5 sm:px-20",
         wrapper: "p-0",
       }}
-      onMenuOpenChange={setIsMenuOpen}
       className="dark:bg-primary"
     >
       <NavbarMenuToggle
-        aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+        aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
         className="sm:hidden"
       />
       <NavbarBrand className="justify-start">
-        <Link href="/" className="cursor-pointer">
+        <RouterLink
+          to="/"
+          onClick={() => setIsMenuOpen(false)}
+          className="cursor-pointer"
+        >
           <img src={logo} alt="logo" className="h-[60px] w-auto" />
-        </Link>
+        </RouterLink>
       </NavbarBrand>
       <NavbarContent justify="end" className="gap-10">
         <NavbarContent justify="end" className="hidden sm:flex gap-10">
-          {navItems.map((item) =>
-            item.element === "Carrito" ? (
-              <NavbarItem key={item.element}>
-                {cart.length > 0 ? (
-                  <Link href={item.to} className="flex relative">
-                    <item.icon className="w-7 hover:text-accent dark:text-secondary dark:hover:text-orange-400" />
-                    <p className="absolute -top-1 -right-3 bg-red-300 rounded-full w-5 h-5 flex items-center justify-center text-[12px] font-semibold">
-                      {cart.reduce((sum, entry) => sum + entry.quantity, 0)}
+          {navItems.map((item) => {
+            const isActive = location.pathname === item.to;
+            return item.element === "Carrito" ? (
+              <NavbarItem key={item.element} isActive={isActive}>
+                {totalCartItems > 0 ? (
+                  <RouterLink to={item.to} className="flex relative">
+                    <item.icon
+                      className={`w-7 transition-colors ${
+                        isActive
+                          ? "text-accent"
+                          : "hover:text-accent dark:text-secondary dark:hover:text-orange-400"
+                      }`}
+                    />
+                    <p className="absolute -top-1 -right-3 bg-accent text-white rounded-full w-5 h-5 flex items-center justify-center text-[11px] font-bold">
+                      {totalCartItems}
                     </p>
-                  </Link>
+                  </RouterLink>
                 ) : (
                   <PopoverCart
                     icon={
@@ -105,13 +129,19 @@ export default function NavBar() {
                 )}
               </NavbarItem>
             ) : (
-              <NavbarItem key={item.element}>
-                <Link href={item.to} className="flex">
-                  <item.icon className="w-7 hover:text-accent dark:text-secondary dark:hover:text-orange-400" />
-                </Link>
+              <NavbarItem key={item.element} isActive={isActive}>
+                <RouterLink to={item.to} className="flex">
+                  <item.icon
+                    className={`w-7 transition-colors ${
+                      isActive
+                        ? "text-accent"
+                        : "hover:text-accent dark:text-secondary dark:hover:text-orange-400"
+                    }`}
+                  />
+                </RouterLink>
               </NavbarItem>
-            )
-          )}
+            );
+          })}
         </NavbarContent>
 
         {!isAuthenticated ? (
@@ -186,14 +216,40 @@ export default function NavBar() {
         )}
       </NavbarContent>
 
-      <NavbarMenu className="mr-4">
-        {navItems.map((item) => (
-          <NavbarMenuItem key={`${item.element}-menu`}>
-            <Link className="w-full dark:text-white" href={item.to} size="lg">
-              <item.icon className="w-5 mr-2" /> {item.element}
-            </Link>
-          </NavbarMenuItem>
-        ))}
+      <NavbarMenu className="pt-6 gap-2 bg-white/95 dark:bg-[#0B0120]/95 backdrop-blur-md">
+        {navItems.map((item) => {
+          const isActive = location.pathname === item.to;
+          return (
+            <NavbarMenuItem key={`${item.element}-menu`} isActive={isActive}>
+              <button
+                type="button"
+                onClick={() => handleMobileNavigate(item.to)}
+                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-left text-lg font-medium transition-colors ${
+                  isActive
+                    ? "bg-secondary text-white"
+                    : "text-primary dark:text-white hover:bg-secondary/10 dark:hover:bg-secondary/30"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <item.icon className={`w-5 h-5 ${isActive ? "text-accent" : ""}`} />
+                  {item.element}
+                </span>
+                {item.element === "Carrito" && totalCartItems > 0 && (
+                  <span className="bg-accent text-white text-xs font-bold rounded-full px-2.5 py-0.5">
+                    {totalCartItems}
+                  </span>
+                )}
+              </button>
+            </NavbarMenuItem>
+          );
+        })}
+
+        <NavbarMenuItem className="mt-4 pt-4 border-t border-secondary/20">
+          <div className="flex items-center justify-between px-4 py-2">
+            <span className="text-base font-medium text-primary dark:text-white">Tema</span>
+            <DarkModeButton />
+          </div>
+        </NavbarMenuItem>
       </NavbarMenu>
     </Navbar>
   );
