@@ -10,23 +10,8 @@ export const registerWithPassword = async ({ email, password }) => {
   return data?.result?.user ?? null;
 };
 
-export const exchangeAuth0Session = async ({ idToken, user }) => {
-  const payload = idToken
-    ? {
-        idToken,
-        nickname: user?.nickname ?? "",
-        given_name: user?.given_name ?? user?.name ?? "",
-        picture: user?.picture ?? null,
-      }
-    : {
-        email: user?.email,
-        sub: user?.sub,
-        nickname: user?.nickname ?? "",
-        given_name: user?.given_name ?? user?.name ?? "",
-        picture: user?.picture ?? null,
-      };
-
-  const { data } = await apiClient.post("/user", payload);
+export const exchangeAuth0Session = async ({ idToken }) => {
+  const { data } = await apiClient.post("/user/auth0", { idToken });
   return data?.result?.user ?? null;
 };
 

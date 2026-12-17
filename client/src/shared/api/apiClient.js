@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const AUTH_EXEMPT_PATHS = ["/user/me", "/user/login", "/user/logout"];
+const AUTH_EXEMPT_PATHS = ["/user/me", "/user/login", "/user/auth0", "/user/logout"];
 
 let unauthorizedHandler = null;
 

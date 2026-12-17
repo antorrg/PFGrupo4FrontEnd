@@ -81,7 +81,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const claims = await getIdTokenClaims();
         const idToken = claims?.__raw;
-        const backendUser = await exchangeAuth0Session({ idToken, user: auth0User });
+        const backendUser = await exchangeAuth0Session({ idToken });
         if (!cancelled && backendUser) {
           setUser(backendUser);
           showSuccess("Usuario logueado con éxito");
